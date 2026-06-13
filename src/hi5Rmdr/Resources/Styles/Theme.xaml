@@ -1,0 +1,161 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  hi5Rmdr Dark Theme                                -->
+    <!--  Sleek, modern dark palette with vibrant accent colors  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+
+    <!-- Background layers -->
+    <Color x:Key="BgDeep">#0D0F14</Color>
+    <Color x:Key="BgPrimary">#151821</Color>
+    <Color x:Key="BgSecondary">#1C2030</Color>
+    <Color x:Key="BgElevated">#242940</Color>
+    <Color x:Key="BgHover">#2D3350</Color>
+
+    <!-- Text -->
+    <Color x:Key="TextPrimary">#F0F0F5</Color>
+    <Color x:Key="TextSecondary">#8B90A0</Color>
+    <Color x:Key="TextMuted">#555B70</Color>
+
+    <!-- Accent Colors (matching timer accent palette) -->
+    <Color x:Key="AccentPurple">#6C63FF</Color>
+    <Color x:Key="AccentPink">#FF6584</Color>
+    <Color x:Key="AccentGreen">#43E97B</Color>
+    <Color x:Key="AccentAmber">#F9A826</Color>
+    <Color x:Key="AccentCyan">#00D2FF</Color>
+    <Color x:Key="AccentRed">#FF4757</Color>
+
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="BgDeepBrush" Color="{StaticResource BgDeep}" />
+    <SolidColorBrush x:Key="BgPrimaryBrush" Color="{StaticResource BgPrimary}" />
+    <SolidColorBrush x:Key="BgSecondaryBrush" Color="{StaticResource BgSecondary}" />
+    <SolidColorBrush x:Key="BgElevatedBrush" Color="{StaticResource BgElevated}" />
+    <SolidColorBrush x:Key="BgHoverBrush" Color="{StaticResource BgHover}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}" />
+    <SolidColorBrush x:Key="AccentPurpleBrush" Color="{StaticResource AccentPurple}" />
+    <SolidColorBrush x:Key="AccentPinkBrush" Color="{StaticResource AccentPink}" />
+    <SolidColorBrush x:Key="AccentGreenBrush" Color="{StaticResource AccentGreen}" />
+    <SolidColorBrush x:Key="AccentRedBrush" Color="{StaticResource AccentRed}" />
+
+    <!-- Glassmorphism gradient -->
+    <LinearGradientBrush x:Key="GlassGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#22FFFFFF" Offset="0" />
+        <GradientStop Color="#08FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Border accent gradient -->
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource AccentPurple}" Offset="0" />
+        <GradientStop Color="{StaticResource AccentCyan}" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!--  Control Styles                                         -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+
+    <!-- Modern Button -->
+    <Style x:Key="PulseButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource BgElevatedBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentPurpleBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Accent Button (primary action) -->
+    <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PulseButton}">
+        <Setter Property="Background" Value="{StaticResource AccentPurpleBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Danger Button -->
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PulseButton}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AccentPinkBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="6,4" />
+    </Style>
+
+    <!-- Icon Button (small, circular) -->
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource PulseButton}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- Modern TextBox -->
+    <Style x:Key="PulseTextBox" TargetType="TextBox">
+        <Setter Property="Background" Value="{StaticResource BgSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{StaticResource AccentPurpleBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BgElevatedBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost"
+                                      Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentPurpleBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- CheckBox Style -->
+    <Style x:Key="PulseCheckBox" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- ScrollBar thin style -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+</ResourceDictionary>

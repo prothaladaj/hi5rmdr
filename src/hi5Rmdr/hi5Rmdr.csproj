@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <!-- Tray icon is generated programmatically via GDI+ in App.xaml.cs -->
+    <RootNamespace>Hi5Rmdr</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="icon.ico" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <AssemblyName>hi5Rmdr</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>hi5Rmdr Contributors</Authors>
+    <Description>hi 5 reminder</Description>
+    <RepositoryType>git</RepositoryType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Small EXE: single file, trimmed, ready-to-run -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+
+
+  <!-- Zero external NuGet packages — everything uses built-in .NET 8 APIs -->
+
+</Project>

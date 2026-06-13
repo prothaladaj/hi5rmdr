@@ -1,0 +1,373 @@
+<Window x:Class="Hi5Rmdr.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:System="clr-namespace:System;assembly=mscorlib"
+        xmlns:models="clr-namespace:Hi5Rmdr.Models"
+        xmlns:converters="clr-namespace:Hi5Rmdr.Converters"
+        Title="{DynamicResource SettingsTitle}"
+        Width="560" Height="700"
+        MinWidth="440" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeepBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        WindowStyle="SingleBorderWindow">
+
+    <Window.Resources>
+        <converters:TimeSpanToStringConverter x:Key="TimeSpanToStr" />
+        <ObjectDataProvider x:Key="BlinkModeValues" MethodName="GetValues" ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="models:BlinkMode"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ═══ TAB CONTROL ═══ -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,0,0,16">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Padding" Value="12,8"/>
+                    <Setter Property="Margin" Value="0,0,4,0"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource BgElevatedBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- ZAKŁADKA 1: OGÓLNE -->
+            <TabItem Header="{DynamicResource SettingsGeneral}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel>
+                        <!-- GENERAL -->
+                        <TextBlock Text="{DynamicResource SettingsGeneral}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox Content="{DynamicResource SettingsSound}"
+                                      Style="{StaticResource PulseCheckBox}"
+                                      IsChecked="{Binding SoundEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox SelectedValuePath="Content" SelectedValue="{Binding Settings.NotificationSound, Mode=TwoWay}" Width="100" Margin="0,0,8,0" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Content="Asterisk" />
+                                <ComboBoxItem Content="Exclamation" />
+                                <ComboBoxItem Content="Beep" />
+                                <ComboBoxItem Content="Hand" />
+                                <ComboBoxItem Content="Question" />
+                            </ComboBox>
+                            <Button Content="🎵 Test" Style="{StaticResource IconButton}" Width="50" FontSize="11" Click="OnTestSound" />
+                        </StackPanel>
+                        <CheckBox x:Name="AutoStartCheckBox" 
+                                  Content="{DynamicResource SettingsAutoStart}"
+                                  Style="{StaticResource PulseCheckBox}"
+                                  Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged" Margin="0,0,0,12" />
+                        
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource SettingsWidgetDotStyle}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.WidgetStyle, Mode=TwoWay}" Width="150" HorizontalAlignment="Left" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Tag="0" Content="{DynamicResource WidgetStyle0}" />
+                                <ComboBoxItem Tag="1" Content="{DynamicResource WidgetStyle1}" />
+                                <ComboBoxItem Tag="2" Content="{DynamicResource WidgetStyle2}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource SettingsTrayDotSize}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider x:Name="TrayDotSizeSlider" Minimum="6" Maximum="28"
+                                    Value="{Binding Settings.TrayDotSize, Mode=TwoWay}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Width="140" VerticalAlignment="Center" Margin="0,0,8,0"
+                                    ValueChanged="OnTrayDotSizeChanged" />
+                            <TextBlock Text="{Binding Settings.TrayDotSize, StringFormat={}{0} px}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <CheckBox Content="{DynamicResource SettingsShowSecCollapsed}" IsChecked="{Binding Settings.ShowSecondsCollapsed, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
+                        <CheckBox Content="{DynamicResource SettingsShowSecExpanded}" IsChecked="{Binding Settings.ShowSecondsExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
+                        <CheckBox Content="{DynamicResource SettingsShowAdd}" IsChecked="{Binding Settings.ShowAddInExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,12" />
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                            <TextBlock Text="A" FontSize="14" FontFamily="Segoe UI Emoji" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.Language, Mode=TwoWay}"
+                                      SelectionChanged="OnLanguageChanged" Width="100" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Tag="pl" Content="{DynamicResource LangPl}" />
+                                <ComboBoxItem Tag="en" Content="{DynamicResource LangEn}" />
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ZAKŁADKA 2: TIMERY -->
+            <TabItem Header="{DynamicResource SettingsTimers}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel>
+                        <!-- DODAWANIE ALARMU -->
+                        <Border Background="{StaticResource BgSecondaryBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource SettingsAddNew}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" 
+                                             Background="#20FFFFFF" BorderThickness="0" Padding="4,2" FontSize="11" Margin="0,0,8,0" Foreground="{StaticResource TextPrimaryBrush}"
+                                             ToolTip="{DynamicResource SettingsAddNameTip}" />
+                                    <Button Grid.Column="1" Content="{DynamicResource BtnAdd}" Style="{StaticResource AccentButton}"
+                                            Command="{Binding AddServiceCommand}" Padding="8,2" FontSize="11" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <RadioButton x:Name="RbDuration" GroupName="TimeAdd" Content="{DynamicResource SettingsCountInterval}" IsChecked="True" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBox Text="{Binding NewDuration, Converter={StaticResource TimeSpanToStr}}" 
+                                             IsEnabled="{Binding IsChecked, ElementName=RbDuration}"
+                                             Background="#20FFFFFF" BorderThickness="0" Padding="4,2" FontSize="11" Margin="0,0,8,0" Foreground="{StaticResource TextPrimaryBrush}" Width="60" ToolTip="{DynamicResource SettingsDurationTip}"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <RadioButton x:Name="RbTarget" GroupName="TimeAdd" Content="{DynamicResource SettingsCountToDate}" IsChecked="{Binding UseTargetDateTime, Mode=TwoWay}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <DatePicker SelectedDate="{Binding TargetDate, Mode=TwoWay}" IsEnabled="{Binding IsChecked, ElementName=RbTarget}" Margin="0,0,8,0" FontSize="11" Background="White" Foreground="Black" />
+                                    <TextBox Text="{Binding TargetTime, Converter={StaticResource TimeSpanToStr}}" 
+                                             IsEnabled="{Binding IsChecked, ElementName=RbTarget}"
+                                             Background="#20FFFFFF" BorderThickness="0" Padding="4,2" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" Width="60" ToolTip="{DynamicResource SettingsTimeTip}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- TIMERS -->
+                        <TextBlock Text="{DynamicResource SettingsTimers}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+
+                        <ItemsControl ItemsSource="{Binding Timers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgSecondaryBrush}"
+                                            CornerRadius="8" Padding="12,8" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                             <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ServiceName}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{DynamicResource SettingsShort}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                    <TextBox Text="{Binding ShortName, UpdateSourceTrigger=PropertyChanged}" 
+                                                             Width="60" FontSize="10" Padding="2,0" Background="#20FFFFFF" Foreground="{StaticResource TextPrimaryBrush}"
+                                                             BorderThickness="0" VerticalAlignment="Center" />
+                                                    <TextBlock FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="4,0,0,0">
+                                                        <Run Text=" | " />
+                                                        <Run Text="{Binding RemainingFormatted, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Quick adjustments -->
+                                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Vertical" Margin="4,0">
+                                                <Button Content="+5m" Style="{StaticResource IconButton}" Width="32" Command="{Binding Add5MinsCommand}" ToolTip="{DynamicResource TipAdd5}" FontSize="10" Margin="0,0,0,2" />
+                                                <Button Content="-5m" Style="{StaticResource IconButton}" Width="32" Command="{Binding Sub5MinsCommand}" ToolTip="{DynamicResource TipSub5}" FontSize="10" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Vertical" Margin="0,0,4,0">
+                                                <Button Content="+30m" Style="{StaticResource IconButton}" Width="32" Command="{Binding Add30MinsCommand}" ToolTip="{DynamicResource TipAdd30}" FontSize="10" Margin="0,0,0,2" />
+                                                <Button Content="-30m" Style="{StaticResource IconButton}" Width="32" Command="{Binding Sub30MinsCommand}" ToolTip="{DynamicResource TipSub30}" FontSize="10" />
+                                            </StackPanel>
+
+                                            <!-- Existing Reset/Delete -->
+                                            <Button Grid.Row="0" Grid.Column="3" Content="↺"
+                                                    Style="{StaticResource IconButton}"
+                                                    Command="{Binding ResetCommand}"
+                                                    ToolTip="{DynamicResource TipReset}" FontSize="16" Margin="0,0,4,0" />
+
+                                            <Button Grid.Row="0" Grid.Column="4" Content="✕"
+                                                    Style="{StaticResource DangerButton}"
+                                                    Command="{Binding DataContext.RemoveServiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="{DynamicResource TipRemove}" />
+
+                                            <!-- Auto-renew weekly -->
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5" Orientation="Horizontal" Margin="0,8,0,0">
+                                                <CheckBox Content="{DynamicResource SettingsAutoRenew}" IsChecked="{Binding AutoRenewWeekly}"
+                                                          FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{StaticResource TextMutedBrush}"/>
+                                                <ComboBox SelectedValue="{Binding RenewDay, Mode=TwoWay}" SelectedValuePath="Content"
+                                                          Width="85" FontSize="10" Padding="4,2" Background="#20FFFFFF" Foreground="Black"
+                                                          BorderThickness="0" VerticalAlignment="Center">
+                                                    <ComboBoxItem Content="Monday" />
+                                                    <ComboBoxItem Content="Tuesday" />
+                                                    <ComboBoxItem Content="Wednesday" />
+                                                    <ComboBoxItem Content="Thursday" />
+                                                    <ComboBoxItem Content="Friday" />
+                                                    <ComboBoxItem Content="Saturday" />
+                                                    <ComboBoxItem Content="Sunday" />
+                                                </ComboBox>
+                                                <TextBlock Text="{DynamicResource SettingsRepeats}" FontSize="10" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" Margin="8,0,4,0"/>
+                                                <TextBox Text="{Binding SoundRepeats, Mode=TwoWay}" Width="24" FontSize="10" Padding="2,0" Background="#20FFFFFF" Foreground="{StaticResource TextPrimaryBrush}" BorderThickness="0" VerticalAlignment="Center" />
+                                            </StackPanel>
+
+                                            <!-- Hide until phase feature -->
+                                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Orientation="Horizontal" Margin="0,8,0,0">
+                                                <CheckBox Content="{DynamicResource SettingsHideUntil}" IsChecked="{Binding IsHiddenUntilPhase, Mode=TwoWay}"
+                                                          FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{StaticResource TextMutedBrush}"/>
+                                                <ComboBox SelectedValue="{Binding HideUntilPhase, Mode=TwoWay}" SelectedValuePath="Name" DisplayMemberPath="Name"
+                                                          ItemsSource="{Binding DataContext.Settings.Phases, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          Width="95" FontSize="10" Padding="4,2" Background="#20FFFFFF" Foreground="Black"
+                                                          BorderThickness="0" VerticalAlignment="Center" IsEnabled="{Binding IsHiddenUntilPhase}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ZAKŁADKA 3: KOLORY FAZ -->
+            <TabItem Header="{DynamicResource SettingsPhaseColors}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource SettingsPhaseDesc}"
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                        <ItemsControl x:Name="PhaseList" ItemsSource="{Binding Settings.Phases}" Loaded="OnPhaseListLoaded">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgSecondaryBrush}"
+                                            CornerRadius="8" Padding="12,10" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Phase name -->
+                                            <TextBlock Grid.Column="0" Grid.Row="0"
+                                                       Text="{Binding Name}" FontWeight="SemiBold"
+                                                       FontSize="12" VerticalAlignment="Center"
+                                                       Margin="0,0,12,0" />
+
+                                            <!-- Threshold display -->
+                                            <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="≤ " FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                <TextBox Text="{Binding RemainingThreshold, Converter={StaticResource TimeSpanToStr}}"
+                                                         Width="60" FontSize="11" Padding="2,0" Background="#20FFFFFF" Foreground="{StaticResource TextPrimaryBrush}"
+                                                         BorderThickness="0" VerticalAlignment="Center" />
+                                            </StackPanel>
+
+                                            <!-- Foreground color picker -->
+                                            <StackPanel Grid.Column="2" Grid.Row="0" Orientation="Horizontal"
+                                                        Margin="8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="FG:" FontSize="10"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <Border x:Name="FgColorBox" Width="24" Height="18"
+                                                        CornerRadius="3" Cursor="Hand"
+                                                        BorderBrush="#40FFFFFF" BorderThickness="1"
+                                                        Tag="fg"
+                                                        MouseLeftButtonDown="OnColorBoxClick" />
+                                            </StackPanel>
+
+                                            <!-- Background color picker -->
+                                            <StackPanel Grid.Column="3" Grid.Row="0" Orientation="Horizontal"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="BG:" FontSize="10"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <Border x:Name="BgColorBox" Width="24" Height="18"
+                                                        CornerRadius="3" Cursor="Hand"
+                                                        BorderBrush="#40FFFFFF" BorderThickness="1"
+                                                        Tag="bg"
+                                                        MouseLeftButtonDown="OnColorBoxClick" />
+                                            </StackPanel>
+
+                                            <!-- Blink info -->
+                                            <StackPanel Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                                <TextBlock Text="{DynamicResource SettingsBlink}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <ComboBox ItemsSource="{Binding Source={StaticResource BlinkModeValues}}"
+                                                          SelectedItem="{Binding BlinkMode}"
+                                                          Width="120" FontSize="10" Padding="4,2" Background="#20FFFFFF" Foreground="Black"
+                                                          BorderThickness="0" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                
+                                                <TextBlock Text="{DynamicResource SettingsInterval}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                                <TextBox Text="{Binding BlinkIntervalMs}"
+                                                         Width="40" FontSize="10" Padding="2,0" Background="#20FFFFFF" Foreground="{StaticResource TextPrimaryBrush}"
+                                                         BorderThickness="0" VerticalAlignment="Center" />
+                                            </StackPanel>
+
+                                            <!-- Opacity Sliders -->
+                                            <StackPanel Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="2" Orientation="Vertical" Margin="0,8,0,0">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{DynamicResource SettingsOpacityCollapsed}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <Slider Minimum="0.1" Maximum="1.0" Value="{Binding OpacityCollapsed}" TickFrequency="0.05" IsSnapToTickEnabled="True" Width="80" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding OpacityCollapsed, StringFormat=P0}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{DynamicResource SettingsOpacityExpanded}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <Slider Minimum="0.1" Maximum="1.0" Value="{Binding OpacityExpanded}" TickFrequency="0.05" IsSnapToTickEnabled="True" Width="80" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding OpacityExpanded, StringFormat=P0}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- ═══ FOOTER ═══ -->
+        <Border Grid.Row="2" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource BtnSaveClose}" Style="{StaticResource AccentButton}"
+                        Click="OnSaveClose" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource BtnClose}" Style="{StaticResource PulseButton}"
+                        Click="OnClose" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="3" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
+                   HorizontalAlignment="Center" Margin="0,8,0,0"
+                   Text="{DynamicResource SettingsFooter}" />
+    </Grid>
+</Window>

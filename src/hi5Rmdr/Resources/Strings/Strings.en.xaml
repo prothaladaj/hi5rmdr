@@ -1,0 +1,77 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Tray -->
+    <sys:String x:Key="TrayNoTimers">hi5Rmdr — No active timers</sys:String>
+    <sys:String x:Key="TrayShowWidget">Show Widget</sys:String>
+    <sys:String x:Key="TraySettings">Settings</sys:String>
+    <sys:String x:Key="TrayExit">Exit</sys:String>
+
+    <!-- Alerts -->
+    <sys:String x:Key="AlertExpiredTitle">⏰ hi5Rmdr</sys:String>
+    <sys:String x:Key="AlertExpiredMsg">Service "{0}" has expired!</sys:String>
+    <sys:String x:Key="AlertDismiss">click to dismiss</sys:String>
+
+    <!-- Settings Window -->
+    <sys:String x:Key="SettingsTitle">⚙ Settings</sys:String>
+    <sys:String x:Key="SettingsGeneral">General</sys:String>
+    <sys:String x:Key="SettingsSound">🔊 Play sound on timeout expiry</sys:String>
+    <sys:String x:Key="SettingsAutoStart">🚀 Start automatically with Windows</sys:String>
+    
+    <sys:String x:Key="SettingsPhaseColors">Phase Colors</sys:String>
+    <sys:String x:Key="SettingsPhaseDesc">Click color rectangles to change. Phases are matched by remaining time (ascending threshold).</sys:String>
+    <sys:String x:Key="SettingsBlink">Blink:</sys:String>
+    <sys:String x:Key="SettingsInterval">Interval (ms):</sys:String>
+
+    <sys:String x:Key="SettingsTimers">Timers</sys:String>
+    <sys:String x:Key="SettingsShort">Short:</sys:String>
+    
+    <!-- Footer -->
+    <sys:String x:Key="BtnSaveClose">Save &amp; Close</sys:String>
+    <sys:String x:Key="BtnClose">Close</sys:String>
+    <sys:String x:Key="SettingsFooter">hi5Rmdr v2.0 — Double-click widget to open settings</sys:String>
+
+    <sys:String x:Key="LangPl">Polish</sys:String>
+    <sys:String x:Key="LangEn">English</sys:String>
+
+    <!-- Settings: General tab -->
+    <sys:String x:Key="SettingsWidgetDotStyle">Widget dot style:</sys:String>
+    <sys:String x:Key="WidgetStyle0">0 - Standard (72x72)</sys:String>
+    <sys:String x:Key="WidgetStyle1">1 - Compact (48x48)</sys:String>
+    <sys:String x:Key="WidgetStyle2">2 - Minimal (24x24)</sys:String>
+    <sys:String x:Key="SettingsTrayDotSize">Tray dot size:</sys:String>
+    <sys:String x:Key="SettingsShowSecCollapsed">Show seconds when collapsed</sys:String>
+    <sys:String x:Key="SettingsShowSecExpanded">Show seconds when expanded</sys:String>
+    <sys:String x:Key="SettingsShowAdd">Show quick-add in widget</sys:String>
+
+    <!-- Settings: Timers tab -->
+    <sys:String x:Key="SettingsAddNew">Add new alarm:</sys:String>
+    <sys:String x:Key="SettingsAddNameTip">Title of the new alarm</sys:String>
+    <sys:String x:Key="BtnAdd">Add</sys:String>
+    <sys:String x:Key="SettingsCountInterval">Count down an interval:</sys:String>
+    <sys:String x:Key="SettingsDurationTip">Duration (e.g. 1:30:00)</sys:String>
+    <sys:String x:Key="SettingsCountToDate">End countdown at date:</sys:String>
+    <sys:String x:Key="SettingsTimeTip">Time (e.g. 18:00)</sys:String>
+    <sys:String x:Key="TipAdd5">Add 5 minutes</sys:String>
+    <sys:String x:Key="TipSub5">Subtract 5 minutes</sys:String>
+    <sys:String x:Key="TipAdd30">Add 30 minutes</sys:String>
+    <sys:String x:Key="TipSub30">Subtract 30 minutes</sys:String>
+    <sys:String x:Key="TipReset">Reset</sys:String>
+    <sys:String x:Key="TipRemove">Remove</sys:String>
+    <sys:String x:Key="SettingsAutoRenew">Auto-renew every:</sys:String>
+    <sys:String x:Key="SettingsRepeats">Repeats:</sys:String>
+    <sys:String x:Key="SettingsHideUntil">Hide in widget list until phase:</sys:String>
+
+    <!-- Settings: Phase opacity -->
+    <sys:String x:Key="SettingsOpacityCollapsed">Background opacity (collapsed): </sys:String>
+    <sys:String x:Key="SettingsOpacityExpanded">Background opacity (expanded): </sys:String>
+
+    <!-- Widget -->
+    <sys:String x:Key="WidgetAddTip">Full name of the new service</sys:String>
+
+    <!-- Errors -->
+    <sys:String x:Key="ErrTitle">Error</sys:String>
+    <sys:String x:Key="ErrAutoStart">Failed to update startup settings: {0}</sys:String>
+
+</ResourceDictionary>
