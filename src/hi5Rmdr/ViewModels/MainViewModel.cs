@@ -24,7 +24,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     // Inline add-timer fields
     private string _newName = string.Empty;
-    private string _newShortName = string.Empty;
     private TimeSpan _newDuration = TimeSpan.FromHours(5);
     private bool _useTargetDateTime;
     private DateTime _targetDate = DateTime.Today;
@@ -89,12 +88,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         get => _newName;
         set => SetProperty(ref _newName, value);
-    }
-
-    public string NewShortName
-    {
-        get => _newShortName;
-        set => SetProperty(ref _newShortName, value);
     }
 
     public TimeSpan NewDuration
@@ -194,13 +187,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         var name = NewName.Trim();
         if (string.IsNullOrEmpty(name)) return;
 
-        var shortName = NewShortName.Trim();
-        if (string.IsNullOrEmpty(shortName))
-        {
-            var cleanName = new string(name.Where(char.IsLetterOrDigit).ToArray());
-            shortName = cleanName.Length > 6 ? cleanName[..6].ToUpperInvariant() : cleanName.ToUpperInvariant();
-        }
-
         var finalDuration = _newDuration;
         if (_useTargetDateTime)
         {
@@ -213,8 +199,9 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         var model = new ServiceTimer
         {
             ServiceName = name,
-            ShortName = shortName,
             Duration = finalDuration,
+            // Target-date timers are one-shot; interval timers can be quick-restarted.
+            IsInterval = !_useTargetDateTime,
             AccentColor = s_defaultColors[_colorIndex % s_defaultColors.Length],
             SortOrder = Timers.Count
         };
@@ -224,7 +211,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Timers.Add(vm);
 
         NewName = string.Empty;
-        NewShortName = string.Empty;
         _colorIndex++;
         _ = SaveAsync();
     }
@@ -233,6 +219,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         if (timer is null) return;
         timer.Expired -= OnTimerExpired;
+        timer.PersistRequested -= OnTimerPersistRequested;
         Timers.Remove(timer);
         for (var i = 0; i < Timers.Count; i++) Timers[i].ToModel().SortOrder = i;
         _ = SaveAsync();
@@ -242,8 +229,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         var vm = new ServiceTimerViewModel(model);
         vm.Expired += OnTimerExpired;
+        // Persist immediately on user actions (acknowledge, restart, …) so they survive a restart.
+        vm.PersistRequested += OnTimerPersistRequested;
         return vm;
     }
+
+    private void OnTimerPersistRequested(object? sender, EventArgs e) => _ = SaveAsync();
 
     // Fires once per second on the UI dispatcher: recompute every timer, refresh the
     // widget's "most urgent" selection, and periodically persist state.
@@ -256,7 +247,9 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         var phases = SortedPhases;
         foreach (var t in Timers) t.Refresh(phases);
         UpdateMostUrgent();
-        OnPropertyChanged(nameof(ActiveTimers));
+        // NOTE: do NOT raise ActiveTimers here — the widget list binds to the stable Timers
+        // collection and hides rows per-item (IsShownInWidgetList), so it must not be rebuilt
+        // every tick (that would steal focus from the inline time editor).
 
         // Cheap autosave roughly twice a minute. Fire-and-forget; writes are serialized
         // by the persistence service's semaphore.

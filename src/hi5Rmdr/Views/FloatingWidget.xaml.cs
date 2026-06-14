@@ -32,6 +32,19 @@ public partial class FloatingWidget : Window
     private ServiceTimerViewModel? _currentUrgent;
     private bool _subscribed;
 
+    // "Find the widget" flash: cycles pure colors so a lost dot is easy to spot.
+    private DispatcherTimer? _findTimer;
+    private int _findColorIndex;
+    private int _findTicksRemaining;
+    private bool _finding;
+    private static readonly Color[] s_findColors =
+    [
+        Color.FromRgb(255, 0, 0),   // red
+        Color.FromRgb(0, 255, 0),   // green
+        Color.FromRgb(0, 0, 255),   // blue
+        Color.FromRgb(0, 0, 0)      // black
+    ];
+
     // One reusable brush per hex color, so blink/pulse ticks don't allocate a fresh
     // SolidColorBrush several times a second. NOT frozen — FlashFromSecondInstance animates
     // the foreground/arc brush, and frozen brushes cannot be animated.
@@ -90,11 +103,62 @@ public partial class FloatingWidget : Window
         _vm.PropertyChanged += OnVmChanged;
         _vm.TimerExpired += OnTimerExpired;
 
+        // Re-apply the per-layout position when a monitor is docked/undocked while running.
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
         _currentUrgent = _vm.MostUrgent;
         if (_currentUrgent != null) _currentUrgent.PropertyChanged += OnUrgentTimerChanged;
 
+        RestoreWidgetPosition();
         UpdatePhaseVisuals();
+
+        // Startup "find the widget" flash (0 = disabled).
+        PlayFindAnimation(_vm.Settings.FindDotSeconds);
     }
+
+    /// <summary>
+    /// Signature of the current monitor layout: the ordered set of all screen bounds.
+    /// Lets us remember a different widget position for the 1-monitor vs 2-monitor (4K dock)
+    /// setup — and any other distinct arrangement.
+    /// </summary>
+    private static string ScreenSignature()
+    {
+        var screens = System.Windows.Forms.Screen.AllScreens
+            .Select(s => s.Bounds)
+            .OrderBy(b => b.X).ThenBy(b => b.Y)
+            .Select(b => $"{b.X},{b.Y},{b.Width},{b.Height}");
+        return string.Join("|", screens);
+    }
+
+    /// <summary>Restores the saved position for the CURRENT monitor layout, clamped on-screen.</summary>
+    private void RestoreWidgetPosition()
+    {
+        if (_vm is null) return;
+        if (!_vm.Settings.WidgetPositions.TryGetValue(ScreenSignature(), out var pos) || pos.Length < 2) return;
+
+        // Clamp so a stale position can't leave the widget off the visible virtual screen.
+        var minX = SystemParameters.VirtualScreenLeft;
+        var minY = SystemParameters.VirtualScreenTop;
+        var maxX = minX + SystemParameters.VirtualScreenWidth - 24;
+        var maxY = minY + SystemParameters.VirtualScreenHeight - 24;
+        Left = Math.Clamp(pos[0], minX, maxX);
+        Top = Math.Clamp(pos[1], minY, maxY);
+    }
+
+    /// <summary>Persists the current widget position under the current monitor layout (if changed).</summary>
+    private void SaveWidgetPosition()
+    {
+        if (_vm is null) return;
+        var sig = ScreenSignature();
+        if (_vm.Settings.WidgetPositions.TryGetValue(sig, out var pos) && pos.Length >= 2
+            && pos[0] == Left && pos[1] == Top) return;
+        _vm.Settings.WidgetPositions[sig] = [Left, Top];
+        _ = _vm.SaveAsync();
+    }
+
+    /// <summary>Re-applies the saved position when monitors are docked/undocked at runtime.</summary>
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+        => Dispatcher.Invoke(RestoreWidgetPosition);
 
     // ─── Phase visuals ────────────────────────────────────────────
 
@@ -131,6 +195,7 @@ public partial class FloatingWidget : Window
     private void UpdatePhaseVisuals()
     {
         if (_vm is null) return;
+        if (_finding) return; // don't fight the find-flash; visuals restored when it ends
 
         var urgent = _vm.MostUrgent;
 
@@ -334,6 +399,7 @@ public partial class FloatingWidget : Window
             // DragMove blocks here; we measure elapsed time to tell a click from a drag.
             _mouseDownTime = DateTime.UtcNow;
             DragMove();
+            SaveWidgetPosition(); // persist new location after a drag (no-op if unchanged)
             if ((DateTime.UtcNow - _mouseDownTime).TotalMilliseconds < 250)
             {
                 var urgent = _vm?.MostUrgent;
@@ -352,6 +418,107 @@ public partial class FloatingWidget : Window
     {
         if (e.Key == Key.Enter && _vm?.AddServiceCommand.CanExecute(null) == true)
             _vm.AddServiceCommand.Execute(null);
+    }
+
+    // ─── "Find the widget" flash ──────────────────────────────────
+
+    /// <summary>
+    /// Triggered from the tray menu: flash the widget so a lost dot is easy to locate.
+    /// Uses the configured duration, falling back to 3s when the startup flash is disabled (0).
+    /// </summary>
+    public void TriggerFindWidget()
+    {
+        var s = _vm?.Settings.FindDotSeconds ?? 0;
+        PlayFindAnimation(s > 0 ? s : 3);
+    }
+
+    /// <summary>
+    /// Brings the widget forward and cycles its circle through pure red/green/blue/black for
+    /// <paramref name="seconds"/> seconds, then restores the normal phase visuals. No-op if &lt;= 0.
+    /// </summary>
+    public void PlayFindAnimation(int seconds)
+    {
+        if (seconds <= 0) return;
+
+        // Make sure it's actually visible and on top before flashing.
+        Visibility = Visibility.Visible;
+        Topmost = true;
+        Activate();
+
+        StopBlink(); // pause phase blinking while we own the colors
+        _finding = true;
+
+        const double intervalMs = 180.0;
+        _findColorIndex = 0;
+        _findTicksRemaining = Math.Max(1, (int)(seconds * 1000.0 / intervalMs));
+
+        _findTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(intervalMs) };
+        _findTimer.Tick -= OnFindTick;
+        _findTimer.Tick += OnFindTick;
+        _findTimer.Stop();
+        _findTimer.Start();
+
+        OnFindTick(this, EventArgs.Empty); // paint the first color immediately
+    }
+
+    private void OnFindTick(object? sender, EventArgs e)
+    {
+        if (_findTicksRemaining-- <= 0)
+        {
+            _findTimer?.Stop();
+            if (_findTimer is not null) _findTimer.Tick -= OnFindTick;
+            _finding = false;
+            _activePhase = null;   // force re-evaluation so blink resumes if the phase blinks
+            UpdatePhaseVisuals();  // restore correct phase colors / blink
+            return;
+        }
+
+        var c = s_findColors[_findColorIndex++ % s_findColors.Length];
+        BgBrush.Color = c;
+        // Keep the foreground readable against the flashing background.
+        var fg = c == s_findColors[3] ? Colors.White : Colors.Black;
+        TimeText.Foreground = new SolidColorBrush(fg);
+        ProgressRing.ArcBrush = new SolidColorBrush(fg);
+    }
+
+    /// <summary>
+    /// Swallows left-clicks inside the expanded panel so they don't bubble to the window's
+    /// drag/collapse handler. Without this, clicking a label (e.g. the remaining-time text)
+    /// collapses the whole panel. Collapse stays available via the circle and mouse-leave.
+    /// </summary>
+    private void OnExpandedAreaClick(object sender, MouseButtonEventArgs e) => e.Handled = true;
+
+    /// <summary>Clicking a timer's remaining-time label opens the inline hh:mm editor.</summary>
+    private void OnTimeLabelClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is ServiceTimerViewModel vm)
+            vm.BeginEditTiming();
+        e.Handled = true;
+    }
+
+    // ─── Quick-restart inline editor ──────────────────────────────
+
+    /// <summary>Focus + select the hh:mm box as soon as it appears (after clicking restart).</summary>
+    private void OnRestartInputVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.TextBox tb || !tb.IsVisible) return;
+        // Defer to Input priority so focus lands after the element is fully realized.
+        tb.Dispatcher.BeginInvoke(new Action(() => { tb.Focus(); tb.SelectAll(); }),
+            DispatcherPriority.Input);
+    }
+
+    /// <summary>Enter commits the typed length and restarts; Esc cancels the edit.</summary>
+    private void OnRestartInputKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.TextBox tb || tb.DataContext is not ServiceTimerViewModel vm) return;
+        if (e.Key == Key.Enter) { vm.CommitEditRestart(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { vm.CancelEditRestart(); e.Handled = true; }
+    }
+
+    /// <summary>Clicking away abandons the edit (reverts to the restart button).</summary>
+    private void OnRestartInputLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBox tb && tb.DataContext is ServiceTimerViewModel vm) vm.CancelEditRestart();
     }
 
     private void OnAddClicked(object sender, RoutedEventArgs e) => AddNameBox.Focus();

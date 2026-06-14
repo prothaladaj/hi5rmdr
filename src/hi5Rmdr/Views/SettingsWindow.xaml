@@ -59,66 +59,6 @@
                 </Style>
             </TabControl.Resources>
 
-            <!-- ZAKŁADKA 1: OGÓLNE -->
-            <TabItem Header="{DynamicResource SettingsGeneral}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
-                    <StackPanel>
-                        <!-- GENERAL -->
-                        <TextBlock Text="{DynamicResource SettingsGeneral}" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <CheckBox Content="{DynamicResource SettingsSound}"
-                                      Style="{StaticResource PulseCheckBox}"
-                                      IsChecked="{Binding SoundEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox SelectedValuePath="Content" SelectedValue="{Binding Settings.NotificationSound, Mode=TwoWay}" Width="100" Margin="0,0,8,0" Background="#20FFFFFF" Foreground="Black">
-                                <ComboBoxItem Content="Asterisk" />
-                                <ComboBoxItem Content="Exclamation" />
-                                <ComboBoxItem Content="Beep" />
-                                <ComboBoxItem Content="Hand" />
-                                <ComboBoxItem Content="Question" />
-                            </ComboBox>
-                            <Button Content="🎵 Test" Style="{StaticResource IconButton}" Width="50" FontSize="11" Click="OnTestSound" />
-                        </StackPanel>
-                        <CheckBox x:Name="AutoStartCheckBox" 
-                                  Content="{DynamicResource SettingsAutoStart}"
-                                  Style="{StaticResource PulseCheckBox}"
-                                  Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged" Margin="0,0,0,12" />
-                        
-                        <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="{DynamicResource SettingsWidgetDotStyle}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
-                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.WidgetStyle, Mode=TwoWay}" Width="150" HorizontalAlignment="Left" Background="#20FFFFFF" Foreground="Black">
-                                <ComboBoxItem Tag="0" Content="{DynamicResource WidgetStyle0}" />
-                                <ComboBoxItem Tag="1" Content="{DynamicResource WidgetStyle1}" />
-                                <ComboBoxItem Tag="2" Content="{DynamicResource WidgetStyle2}" />
-                            </ComboBox>
-                        </StackPanel>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBlock Text="{DynamicResource SettingsTrayDotSize}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <Slider x:Name="TrayDotSizeSlider" Minimum="6" Maximum="28"
-                                    Value="{Binding Settings.TrayDotSize, Mode=TwoWay}"
-                                    TickFrequency="1" IsSnapToTickEnabled="True"
-                                    Width="140" VerticalAlignment="Center" Margin="0,0,8,0"
-                                    ValueChanged="OnTrayDotSizeChanged" />
-                            <TextBlock Text="{Binding Settings.TrayDotSize, StringFormat={}{0} px}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                        </StackPanel>
-
-                        <CheckBox Content="{DynamicResource SettingsShowSecCollapsed}" IsChecked="{Binding Settings.ShowSecondsCollapsed, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
-                        <CheckBox Content="{DynamicResource SettingsShowSecExpanded}" IsChecked="{Binding Settings.ShowSecondsExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
-                        <CheckBox Content="{DynamicResource SettingsShowAdd}" IsChecked="{Binding Settings.ShowAddInExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,12" />
-                        
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                            <TextBlock Text="A" FontSize="14" FontFamily="Segoe UI Emoji" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.Language, Mode=TwoWay}"
-                                      SelectionChanged="OnLanguageChanged" Width="100" Background="#20FFFFFF" Foreground="Black">
-                                <ComboBoxItem Tag="pl" Content="{DynamicResource LangPl}" />
-                                <ComboBoxItem Tag="en" Content="{DynamicResource LangEn}" />
-                            </ComboBox>
-                        </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
             <!-- ZAKŁADKA 2: TIMERY -->
             <TabItem Header="{DynamicResource SettingsTimers}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
@@ -181,16 +121,7 @@
 
                                              <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding ServiceName}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{DynamicResource SettingsShort}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                    <TextBox Text="{Binding ShortName, UpdateSourceTrigger=PropertyChanged}" 
-                                                             Width="60" FontSize="10" Padding="2,0" Background="#20FFFFFF" Foreground="{StaticResource TextPrimaryBrush}"
-                                                             BorderThickness="0" VerticalAlignment="Center" />
-                                                    <TextBlock FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="4,0,0,0">
-                                                        <Run Text=" | " />
-                                                        <Run Text="{Binding RemainingFormatted, Mode=OneWay}" />
-                                                    </TextBlock>
-                                                </StackPanel>
+                                                <TextBlock Text="{Binding RemainingFormatted, Mode=OneWay}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <!-- Quick adjustments -->
@@ -249,6 +180,75 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ZAKŁADKA 1: OGÓLNE -->
+            <TabItem Header="{DynamicResource SettingsGeneral}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel>
+                        <!-- GENERAL -->
+                        <TextBlock Text="{DynamicResource SettingsGeneral}" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox Content="{DynamicResource SettingsSound}"
+                                      Style="{StaticResource PulseCheckBox}"
+                                      IsChecked="{Binding SoundEnabled}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox SelectedValuePath="Content" SelectedValue="{Binding Settings.NotificationSound, Mode=TwoWay}" Width="100" Margin="0,0,8,0" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Content="Asterisk" />
+                                <ComboBoxItem Content="Exclamation" />
+                                <ComboBoxItem Content="Beep" />
+                                <ComboBoxItem Content="Hand" />
+                                <ComboBoxItem Content="Question" />
+                            </ComboBox>
+                            <Button Content="🎵 Test" Style="{StaticResource IconButton}" Width="50" FontSize="11" Click="OnTestSound" />
+                        </StackPanel>
+                        <CheckBox x:Name="AutoStartCheckBox" 
+                                  Content="{DynamicResource SettingsAutoStart}"
+                                  Style="{StaticResource PulseCheckBox}"
+                                  Checked="OnAutoStartChanged" Unchecked="OnAutoStartChanged" Margin="0,0,0,12" />
+                        
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource SettingsWidgetDotStyle}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4"/>
+                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.WidgetStyle, Mode=TwoWay}" Width="150" HorizontalAlignment="Left" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Tag="0" Content="{DynamicResource WidgetStyle0}" />
+                                <ComboBoxItem Tag="1" Content="{DynamicResource WidgetStyle1}" />
+                                <ComboBoxItem Tag="2" Content="{DynamicResource WidgetStyle2}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource SettingsTrayDotSize}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider x:Name="TrayDotSizeSlider" Minimum="6" Maximum="28"
+                                    Value="{Binding Settings.TrayDotSize, Mode=TwoWay}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Width="140" VerticalAlignment="Center" Margin="0,0,8,0"
+                                    ValueChanged="OnTrayDotSizeChanged" />
+                            <TextBlock Text="{Binding Settings.TrayDotSize, StringFormat={}{0} px}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource SettingsFindDot}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider Minimum="0" Maximum="10"
+                                    Value="{Binding Settings.FindDotSeconds, Mode=TwoWay}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Width="140" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Settings.FindDotSeconds, StringFormat={}{0} s}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <CheckBox Content="{DynamicResource SettingsShowSecCollapsed}" IsChecked="{Binding Settings.ShowSecondsCollapsed, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
+                        <CheckBox Content="{DynamicResource SettingsShowSecExpanded}" IsChecked="{Binding Settings.ShowSecondsExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,4" />
+                        <CheckBox Content="{DynamicResource SettingsShowAdd}" IsChecked="{Binding Settings.ShowAddInExpanded, Mode=TwoWay}" Style="{StaticResource PulseCheckBox}" Margin="0,0,0,12" />
+                        
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                            <TextBlock Text="A" FontSize="14" FontFamily="Segoe UI Emoji" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Settings.Language, Mode=TwoWay}"
+                                      SelectionChanged="OnLanguageChanged" Width="100" Background="#20FFFFFF" Foreground="Black">
+                                <ComboBoxItem Tag="pl" Content="{DynamicResource LangPl}" />
+                                <ComboBoxItem Tag="en" Content="{DynamicResource LangEn}" />
+                            </ComboBox>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

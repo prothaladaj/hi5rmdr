@@ -37,6 +37,19 @@ public sealed class AppSettings
     public int TrayDotSize { get; set; } = 16;
 
     /// <summary>
+    /// Saved widget position per monitor layout. Keyed by a "screen signature" (the set of
+    /// monitor bounds), so docking/undocking a 4K screen restores the position that belongs
+    /// to that specific 1- or 2-monitor configuration. Value is [Left, Top].
+    /// </summary>
+    public Dictionary<string, double[]> WidgetPositions { get; set; } = new();
+
+    /// <summary>
+    /// Duration (seconds) of the "find the widget" color flash played on startup. 0 disables
+    /// the startup flash. The tray menu can still trigger the flash regardless of this value.
+    /// </summary>
+    public int FindDotSeconds { get; set; } = 3;
+
+    /// <summary>
     /// Ordered list of visual phases (sorted ascending by threshold).
     /// The first phase whose threshold >= remaining time is the active phase.
     /// </summary>

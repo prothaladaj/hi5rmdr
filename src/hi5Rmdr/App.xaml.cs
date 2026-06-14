@@ -153,6 +153,10 @@ public partial class App : System.Windows.Application, IDisposable
         showWidget.Font = new Font(showWidget.Font, System.Drawing.FontStyle.Bold);
         menu.Items.Add(showWidget);
 
+        var findWidget = new WinForms.ToolStripMenuItem(System.Windows.Application.Current.Resources["TrayFindWidget"] as string ?? "Find Widget");
+        findWidget.Click += (_, _) => _widget?.TriggerFindWidget();
+        menu.Items.Add(findWidget);
+
         var settings = new WinForms.ToolStripMenuItem(System.Windows.Application.Current.Resources["TraySettings"] as string ?? "Settings");
         settings.Click += (_, _) => OpenSettings();
         menu.Items.Add(settings);
@@ -178,7 +182,7 @@ public partial class App : System.Windows.Application, IDisposable
 
                     var emptyText = System.Windows.Application.Current.Resources["TrayNoTimers"] as string ?? "hi5Rmdr — No active timers";
                     var text = u is not null
-                        ? $"hi5Rmdr — {u.DisplayLabel}: {u.RemainingFormatted}"
+                        ? $"hi5Rmdr — {u.ServiceName}: {u.RemainingFormatted}"
                         : emptyText;
                     _trayIcon.Text = text.Length > 63 ? text[..63] : text;
 

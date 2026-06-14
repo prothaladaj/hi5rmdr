@@ -13,11 +13,22 @@ public sealed class ServiceTimer
     /// <summary>Full human-readable name of the service.</summary>
     public string ServiceName { get; set; } = string.Empty;
 
-    /// <summary>Short label displayed in the compact widget list (e.g., "DB", "API").</summary>
-    public string ShortName { get; set; } = string.Empty;
-
     /// <summary>Total timeout duration. Defaults to 5 hours.</summary>
     public TimeSpan Duration { get; set; } = TimeSpan.FromHours(5);
+
+    /// <summary>
+    /// True when the timer counts down a fixed interval (Duration) that can be restarted
+    /// from the beginning; false for one-shot "until a target date/time" timers.
+    /// Only interval timers offer the quick-restart button after being acknowledged.
+    /// </summary>
+    public bool IsInterval { get; set; } = true;
+
+    /// <summary>
+    /// True once the user has dismissed this timer's expiry alert. Persisted so a restart
+    /// does not re-trigger the alarm for an alert that was already acknowledged.
+    /// Cleared whenever the timer is (re)started or reset.
+    /// </summary>
+    public bool ExpiredAcknowledged { get; set; }
 
     /// <summary>UTC timestamp when the timer was last started. Null if idle.</summary>
     public DateTime? StartedAtUtc { get; set; }

@@ -112,32 +112,67 @@
             <!-- ═══════════════════════════════════ -->
             <!--  EXPANDED PANEL (on hover)          -->
             <!-- ═══════════════════════════════════ -->
-            <Border x:Name="ExpandWrapper" Width="0" ClipToBounds="True" Visibility="Collapsed">
-                <StackPanel x:Name="ExpandedContent" Opacity="0" Margin="2,6,8,6">
+            <Border x:Name="ExpandWrapper" Width="0" ClipToBounds="True" Visibility="Collapsed"
+                    Background="Transparent" MouseLeftButtonDown="OnExpandedAreaClick">
+                <StackPanel x:Name="ExpandedContent" Opacity="0" Margin="2,3,6,3">
 
-                    <!-- Timer list -->
-                    <ItemsControl ItemsSource="{Binding ActiveTimers}" Margin="0,0,0,4">
+                    <!-- Timer list — bound to the stable Timers collection; each row hides itself
+                         when not active/visible. Avoids regenerating containers every tick
+                         (which would steal focus from the inline editor). -->
+                    <ItemsControl ItemsSource="{Binding Timers}" Margin="0,0,0,2">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Visibility"
+                                        Value="{Binding IsShownInWidgetList, Converter={StaticResource BoolToVis}}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,1,0,1" Height="18">
+                                <Grid Margin="0" Height="16">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="42" />
+                                        <ColumnDefinition Width="40" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Time -->
+                                    <!-- Time (click to edit; hidden once an interval alarm is acknowledged) -->
                                     <TextBlock Grid.Column="0"
                                                Text="{Binding RemainingFormattedExpanded}"
-                                               FontSize="11" FontFamily="Consolas"
-                                               HorizontalAlignment="Right"
-                                               VerticalAlignment="Center" Margin="0,0,8,0" Opacity="0.8" FontWeight="SemiBold" />
+                                               Visibility="{Binding ShowRemainingTime, Converter={StaticResource BoolToVis}}"
+                                               FontSize="11" FontFamily="Consolas" TextWrapping="NoWrap"
+                                               HorizontalAlignment="Right" Cursor="Hand"
+                                               ToolTip="{DynamicResource WidgetTimeEditTip}"
+                                               MouseLeftButtonDown="OnTimeLabelClick"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.8" FontWeight="SemiBold" />
 
-                                    <!-- Full name -->
+                                    <!-- Quick-restart button (acknowledged interval alarms only) -->
+                                    <Button Grid.Column="0"
+                                            Content="{Binding QuickRestartLabel}"
+                                            Command="{Binding RestartCommand}"
+                                            Visibility="{Binding ShowRestartButton, Converter={StaticResource BoolToVis}}"
+                                            ToolTip="{DynamicResource WidgetRestartTip}"
+                                            FontSize="10" FontWeight="Bold" Padding="3,0" Margin="0,0,4,0"
+                                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            Background="#30000000" BorderThickness="0" Cursor="Hand" />
+
+                                    <!-- Inline hh:mm editor (after clicking restart); seconds start at 00 -->
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding RestartInput, UpdateSourceTrigger=PropertyChanged}"
+                                             Visibility="{Binding ShowRestartInput, Converter={StaticResource BoolToVis}}"
+                                             ToolTip="{DynamicResource WidgetRestartEditTip}"
+                                             FontSize="10" FontFamily="Consolas" Padding="2,0" Margin="0,0,4,0"
+                                             HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
+                                             Background="#30000000" Foreground="{StaticResource TextPrimaryBrush}"
+                                             BorderThickness="0"
+                                             IsVisibleChanged="OnRestartInputVisibleChanged"
+                                             KeyDown="OnRestartInputKeyDown"
+                                             LostKeyboardFocus="OnRestartInputLostFocus" />
+
+                                    <!-- Full name (single line) -->
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding ServiceName}"
-                                               FontSize="11"
+                                               FontSize="11" TextWrapping="NoWrap"
                                                VerticalAlignment="Center"
-                                               Margin="0,0,4,0" TextTrimming="CharacterEllipsis" />
+                                               Margin="0,0,2,0" TextTrimming="CharacterEllipsis" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

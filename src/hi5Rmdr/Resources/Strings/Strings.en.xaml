@@ -5,6 +5,7 @@
     <!-- Tray -->
     <sys:String x:Key="TrayNoTimers">hi5Rmdr — No active timers</sys:String>
     <sys:String x:Key="TrayShowWidget">Show Widget</sys:String>
+    <sys:String x:Key="TrayFindWidget">Find Widget</sys:String>
     <sys:String x:Key="TraySettings">Settings</sys:String>
     <sys:String x:Key="TrayExit">Exit</sys:String>
 
@@ -41,6 +42,7 @@
     <sys:String x:Key="WidgetStyle1">1 - Compact (48x48)</sys:String>
     <sys:String x:Key="WidgetStyle2">2 - Minimal (24x24)</sys:String>
     <sys:String x:Key="SettingsTrayDotSize">Tray dot size:</sys:String>
+    <sys:String x:Key="SettingsFindDot">Find-widget flash on startup (s, 0 = off):</sys:String>
     <sys:String x:Key="SettingsShowSecCollapsed">Show seconds when collapsed</sys:String>
     <sys:String x:Key="SettingsShowSecExpanded">Show seconds when expanded</sys:String>
     <sys:String x:Key="SettingsShowAdd">Show quick-add in widget</sys:String>
@@ -69,6 +71,9 @@
 
     <!-- Widget -->
     <sys:String x:Key="WidgetAddTip">Full name of the new service</sys:String>
+    <sys:String x:Key="WidgetRestartTip">Restart this alarm (click to edit length)</sys:String>
+    <sys:String x:Key="WidgetRestartEditTip">Type hh:mm, then Enter to restart (Esc to cancel)</sys:String>
+    <sys:String x:Key="WidgetTimeEditTip">Click to set a new time (hh:mm)</sys:String>
 
     <!-- Errors -->
     <sys:String x:Key="ErrTitle">Error</sys:String>

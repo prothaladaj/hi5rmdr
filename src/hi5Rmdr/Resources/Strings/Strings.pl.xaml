@@ -5,6 +5,7 @@
     <!-- Tray -->
     <sys:String x:Key="TrayNoTimers">hi5Rmdr — Brak aktywnych timerów</sys:String>
     <sys:String x:Key="TrayShowWidget">Pokaż Widget</sys:String>
+    <sys:String x:Key="TrayFindWidget">Znajdź widżet</sys:String>
     <sys:String x:Key="TraySettings">Ustawienia</sys:String>
     <sys:String x:Key="TrayExit">Wyjdź</sys:String>
 
@@ -41,6 +42,7 @@
     <sys:String x:Key="WidgetStyle1">1 - Kompakt (48x48)</sys:String>
     <sys:String x:Key="WidgetStyle2">2 - Minimal (24x24)</sys:String>
     <sys:String x:Key="SettingsTrayDotSize">Rozmiar kropki w trayu:</sys:String>
+    <sys:String x:Key="SettingsFindDot">Mignięcie „znajdź widżet” przy starcie (s, 0 = wył.):</sys:String>
     <sys:String x:Key="SettingsShowSecCollapsed">Pokaż sekundy w stanie zwiniętym</sys:String>
     <sys:String x:Key="SettingsShowSecExpanded">Pokaż sekundy w stanie rozwiniętym</sys:String>
     <sys:String x:Key="SettingsShowAdd">Pokaż szybkie dodawanie w widżecie</sys:String>
@@ -69,6 +71,9 @@
 
     <!-- Widget -->
     <sys:String x:Key="WidgetAddTip">Pełna nazwa nowej usługi</sys:String>
+    <sys:String x:Key="WidgetRestartTip">Zrestartuj alarm (kliknij, aby zmienić czas)</sys:String>
+    <sys:String x:Key="WidgetRestartEditTip">Wpisz hh:mm i Enter, aby zrestartować (Esc anuluje)</sys:String>
+    <sys:String x:Key="WidgetTimeEditTip">Kliknij, aby ustawić nowy czas (hh:mm)</sys:String>
 
     <!-- Errors -->
     <sys:String x:Key="ErrTitle">Błąd</sys:String>
